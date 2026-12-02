@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Port Solace — Open-World Sandbox</title>
+  <meta name="description" content="An original open-world 3D crime-sandbox game that runs in your browser. Built with three.js." />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <!-- Loading -->
+  <div id="loading" class="overlay">
+    <div class="logo">PORT<span>SOLACE</span></div>
+    <div class="loadbar"><div id="loadFill"></div></div>
+    <div id="loadMsg">Loading...</div>
+  </div>
+
+  <!-- Title -->
+  <div id="title" class="overlay" style="display:none">
+    <div class="logo big">PORT<span>SOLACE</span></div>
+    <div class="tagline">An original open-world sandbox • drive • explore • survive the heat</div>
+    <div class="menu">
+      <button id="btnContinue">Continue</button>
+      <button id="btnNew">New Game</button>
+      <button id="btnHelpTitle">Controls</button>
+    </div>
+    <div id="mobileWarn" class="warn" style="display:none">This game needs a keyboard and mouse. Please play on a desktop or laptop.</div>
+    <div class="credit">Educational project • made with three.js • all characters, places and vehicles are fictional</div>
+  </div>
+
+  <!-- HUD -->
+  <div id="hud" style="display:none">
+    <div id="topright">
+      <div id="clock">09:00</div>
+      <div id="weapon"><span id="weaponName">Fists</span><span id="weaponAmmo"></span></div>
+      <div id="money">$0</div>
+      <div id="moneyDelta"></div>
+      <div id="stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+    </div>
+    <div id="minimapWrap">
+      <canvas id="minimap" width="240" height="170"></canvas>
+      <div class="bars">
+        <div class="bar health"><div id="healthFill"></div></div>
+        <div class="bar armor"><div id="armorFill"></div></div>
+      </div>
+    </div>
+    <div id="relics"></div>
+    <div id="notify"></div>
+    <div id="objective"></div>
+    <div id="dialog"></div>
+    <div id="prompt"></div>
+    <div id="timer"></div>
+    <div id="progress"><div id="progressLabel"></div><div class="pbar"><div id="progressFill"></div></div></div>
+    <div id="bigtext"><div id="bigTitle"></div><div id="bigSub"></div></div>
+    <div id="district"></div>
+    <div id="vehname"></div>
+    <div id="radio"></div>
+    <div id="speedo"><span id="speedVal">0</span><small>km/h</small><div class="bar car"><div id="carHealthFill"></div></div></div>
+    <div id="crosshair"></div>
+    <div id="damage"></div>
+    <div id="fps"></div>
+    <div id="death"><div id="deathTitle"></div><div id="deathSub"></div></div>
+  </div>
+
+  <div id="clickToPlay" class="overlay dim" style="display:none"><div class="panel small"><h2>Click to play</h2><p>Your mouse controls the camera. Press <b>P</b> or <b>Esc</b> to pause.</p></div></div>
+
+  <!-- Pause -->
+  <div id="pause" class="overlay dim" style="display:none">
+    <div class="panel">
+      <h2>PAUSED</h2>
+      <div class="menu">
+        <button id="btnResume">Resume</button>
+        <button id="btnMap">Map</button>
+        <button id="btnSave">Save Game</button>
+        <button id="btnSettings">Settings</button>
+        <button id="btnCheats">Cheats</button>
+        <button id="btnHelp">Controls</button>
+        <button id="btnQuit">Save &amp; Quit to Title</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Map -->
+  <div id="mapOverlay" class="overlay dim" style="display:none">
+    <div class="maphead">MAP — click to set a waypoint, right-click to clear • <b>M</b> to close</div>
+    <canvas id="bigmap"></canvas>
+  </div>
+
+  <!-- Shop -->
+  <div id="shop" class="overlay dim" style="display:none">
+    <div class="panel">
+      <h2>AMMO DEPOT</h2>
+      <div class="sub">Cash: <span id="shopMoney"></span></div>
+      <div id="shopList" class="list"></div>
+      <button class="closeMenu">Leave</button>
+    </div>
+  </div>
+
+  <!-- Cheats -->
+  <div id="cheats" class="overlay dim" style="display:none">
+    <div class="panel">
+      <h2>CHEATS</h2>
+      <div id="cheatList" class="grid"></div>
+      <button class="closeMenu">Back to game</button>
+    </div>
+  </div>
+
+  <!-- Settings -->
+  <div id="settings" class="overlay dim" style="display:none">
+    <div class="panel">
+      <h2>SETTINGS</h2>
+      <label>Shadows <input type="checkbox" id="setShadows" /></label>
+      <label>Traffic &amp; crowd density <input type="range" id="setDensity" min="0.3" max="1.5" step="0.1" /></label>
+      <label>Draw distance <input type="range" id="setDraw" min="0.5" max="1.5" step="0.1" /></label>
+      <label>Mouse sensitivity <input type="range" id="setSens" min="0.8" max="6" step="0.1" /></label>
+      <label>Invert mouse Y <input type="checkbox" id="setInvert" /></label>
+      <label>Master volume <input type="range" id="setVolume" min="0" max="1" step="0.05" /></label>
+      <label>Radio volume <input type="range" id="setRadio" min="0" max="1" step="0.05" /></label>
+      <button class="closeMenu">Apply &amp; close</button>
+    </div>
+  </div>
+
+  <!-- Help -->
+  <div id="help" class="overlay dim" style="display:none">
+    <div class="panel wide">
+      <h2>CONTROLS</h2>
+      <div class="cols">
+        <div>
+          <h3>On foot</h3>
+          <p><b>W A S D</b> move · <b>Shift</b> sprint · <b>Space</b> jump</p>
+          <p><b>Mouse</b> look · <b>Left click</b> punch / shoot</p>
+          <p><b>Right click</b> aim · <b>R</b> reload</p>
+          <p><b>1–5</b> or <b>mouse wheel</b> switch weapon</p>
+          <p><b>F</b> enter / steal vehicle · <b>E</b> interact</p>
+        </div>
+        <div>
+          <h3>Driving</h3>
+          <p><b>W / S</b> accelerate / brake &amp; reverse</p>
+          <p><b>A / D</b> steer · <b>Space</b> handbrake (drift!)</p>
+          <p><b>F</b> exit · <b>H</b> horn · <b>Q</b> change radio station</p>
+          <p><b>Left click</b> drive-by shooting (with a gun selected)</p>
+          <p><b>E</b> siren (police car) / taxi fares (cab)</p>
+        </div>
+        <div>
+          <h3>General</h3>
+          <p><b>M</b> map &amp; waypoints · <b>V</b> camera distance</p>
+          <p><b>P / Esc</b> pause menu (save, settings, cheats)</p>
+          <h3>Tips</h3>
+          <p>Yellow <b>T</b>/<b>D</b> markers start story missions.</p>
+          <p>Break line of sight to lose the cops, or use the <b>Spray Shack</b>.</p>
+          <p>Find hidden orange <b>relics</b> and hit the <b>stunt ramps</b> for cash.</p>
+        </div>
+      </div>
+      <button class="closeMenu">Close</button>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
